@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're Beautiful</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f6 0%, #ffe4ed 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Gingham pattern background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, transparent 30%, rgba(255, 192, 203, 0.1) 30%, rgba(255, 192, 203, 0.1) 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 30%, rgba(255, 192, 203, 0.1) 30%, rgba(255, 192, 203, 0.1) 60%, transparent 60%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Initial Popup */
+        .popup-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(219, 39, 119, 0.2);
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            border: 3px solid #ffb6d9;
+        }
+
+        .popup-card.hidden {
+            display: none;
+        }
+
+        .popup-card::before {
+            content: '🎀';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+        }
+
+        .popup-card::after {
+            content: '💕';
+            position: absolute;
+            bottom: -15px;
+            right: 20px;
+            font-size: 25px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .popup-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #c2185b;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .who-button {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 20, 147, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .who-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 20, 147, 0.5);
+        }
+
+        .who-button:active {
+            transform: translateY(0);
+        }
+
+        /* Camera Section */
+        .camera-section {
+            display: none;
+            text-align: center;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .camera-section.active {
+            display: block;
+        }
+
+        .camera-feed-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(219, 39, 119, 0.2);
+            border: 4px solid #ffb6d9;
+            aspect-ratio: 9 / 16;
+            background: #000;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Gift Box Section */
+        .gift-section {
+            display: none;
+            text-align: center;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .gift-section.active {
+            display: block;
+        }
+
+        .gift-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #c2185b;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .gift-button {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 20, 147, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .gift-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 20, 147, 0.5);
+        }
+
+        /* Final Message */
+        .final-message {
+            display: none;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .final-message.active {
+            display: block;
+        }
+
+        .message-card {
+            background: white;
+            border-radius: 30px;
+            padding: 50px 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(219, 39, 119, 0.2);
+            position: relative;
+            border: 3px solid #ffb6d9;
+        }
+
+        .message-card::before {
+            content: '✨';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 35px;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        .message-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: #c2185b;
+            line-height: 1.6;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes floatAnimation {
+            0% {
+                opacity: 1;
+                transform: translateY(0px) translateX(0px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-300px) translateX(var(--tx, 0px)) rotate(360deg);
+            }
+        }
+
+        .floating-element {
+            position: fixed;
+            pointer-events: none;
+            font-size: 30px;
+        }
+
+        /* Decorative stickers */
+        .sticker {
+            position: absolute;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .sticker-top-left {
+            top: 20px;
+            left: 20px;
+            font-size: 40px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .sticker-top-right {
+            top: 30px;
+            right: 20px;
+            font-size: 35px;
+            animation: float 5s ease-in-out infinite 0.5s;
+        }
+
+        .sticker-bottom-left {
+            bottom: 30px;
+            left: 30px;
+            font-size: 38px;
+            animation: float 6s ease-in-out infinite 1s;
+        }
+
+        .sticker-bottom-right {
+            bottom: 40px;
+            right: 20px;
+            font-size: 35px;
+            animation: float 4.5s ease-in-out infinite 0.8s;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .popup-text {
+                font-size: 20px;
+            }
+
+            .message-text {
+                font-size: 22px;
+            }
+
+            .popup-card {
+                padding: 30px 20px;
+            }
+
+            .message-card {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative Stickers -->
+    <div class="sticker sticker-top-left">💐</div>
+    <div class="sticker sticker-top-right">🎀</div>
+    <div class="sticker sticker-bottom-left">💕</div>
+    <div class="sticker sticker-bottom-right">✨</div>
+
+    <div class="container">
+        <!-- Initial Popup -->
+        <div class="popup-card" id="popupCard">
+            <p class="popup-text">You know who is more beautiful without anything and even with tanned skin?</p>
+            <button class="who-button" onclick="askWho()">Who?</button>
+        </div>
+
+        <!-- Camera Section -->
+        <div class="camera-section" id="cameraSection">
+            <div class="camera-feed-container">
+                <video id="cameraFeed" playsinline autoplay muted></video>
+            </div>
+        </div>
+
+        <!-- Gift Box Section -->
+        <div class="gift-section" id="giftSection">
+            <p class="gift-label">I have noticed something</p>
+            <button class="gift-button" onclick="showFinalMessage()">What something?</button>
+        </div>
+
+        <!-- Final Message -->
+        <div class="final-message" id="finalMessage">
+            <div class="message-card">
+                <p class="message-text">I noticed that you are the purest form of a raindrop.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cameraActive = false;
+
+        async function askWho() {
+            try {
+                // Request camera permission
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user' }
+                });
+
+                // Hide popup and show camera
+                document.getElementById('popupCard').classList.add('hidden');
+                document.getElementById('cameraSection').classList.add('active');
+
+                // Start video feed
+                const video = document.getElementById('cameraFeed');
+                video.srcObject = stream;
+                cameraActive = true;
+
+                // Trigger celebration animation
+                celebrationAnimation();
+
+                // Show gift section after delay
+                setTimeout(() => {
+                    document.getElementById('giftSection').classList.add('active');
+                }, 1500);
+
+            } catch (error) {
+                console.error('Camera access error:', error);
+                alert('Please allow camera access to continue. Your beauty deserves to be seen! 💕');
+            }
+        }
+
+        function celebrationAnimation() {
+            // Confetti
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff69b4', '#ff1493', '#ffb6d9', '#ffc0cb', '#db2767']
+            });
+
+            // Floating elements
+            const elements = ['🌸', '💐', '💕', '✨', '🎀', '💖'];
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createFloatingElement(elements[Math.floor(Math.random() * elements.length)]);
+                }, i * 100);
+            }
+        }
+
+        function createFloatingElement(emoji) {
+            const element = document.createElement('div');
+            element.classList.add('floating-element');
+            element.textContent = emoji;
+            element.style.left = Math.random() * 100 + '%';
+            element.style.bottom = '-50px';
+            element.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+            document.body.appendChild(element);
+
+            element.style.animation = `floatAnimation ${2 + Math.random() * 2}s ease-in forwards`;
+
+            setTimeout(() => element.remove(), 5000);
+        }
+
+        function showFinalMessage() {
+            document.getElementById('giftSection').classList.remove('active');
+            document.getElementById('finalMessage').classList.add('active');
+
+            // Trigger final celebration
+            finalCelebration();
+        }
+
+        function finalCelebration() {
+            // More confetti
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.5 },
+                colors: ['#ff69b4', '#ff1493', '#ffb6d9', '#ffc0cb', '#db2767']
+            });
+
+            // Floating hearts and sparkles
+            const finalElements = ['💕', '✨', '💖', '🌹', '💐'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createFloatingElement(finalElements[Math.floor(Math.random() * finalElements.length)]);
+                }, i * 80);
+            }
+        }
+
+        // Stop camera when page unloads
+        window.addEventListener('beforeunload', () => {
+            const video = document.getElementById('cameraFeed');
+            if (video && video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
